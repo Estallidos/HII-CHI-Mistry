@@ -1,0 +1,181 @@
+HII-CHI-mistry-Teff version 5.6 instructions
+Enrique Pérez-Montero & Borja Pérez-Díaz 
+Instituto de Astrofísica de Andalucía. IAA-CSIC
+2026 December
+
+###############################################################
+
+1. INTRODUCTION
+---------------
+
+HCm-Teff is a python script that helps to calculate the ionization parameter (log U) and the equivalent  effective temperature (T*) using relative emission-line fluxes emitted by ionized gaseous nebulae. For more information see Pérez-Montero et al. (2019). From version 4 it can also be used to estimate the number of absorbed photons in a density-bounded geometry (see Pérez-Montero et al. 2020). This version requires Python 3 and NumPy.
+
+###############################################################
+
+2. REQUIRED FILES
+-----------------
+
+2.1. LIBRARIES
+
+HCm-Teff uses two types of libraries containing the relative emission-line intensities predicted by photoionization models under different physical and chemical conditions. The first type, aimed at the calculation of the equivalent effective temperature (Teff) and U, contains models with variable O/H, Teff and U. The second type, aimed at the calculation of the fraction of absorbed ionizing photons (f_abs) and U, contains models with variable O/H, f_abs and U for a given ionizing spectral energy distribution (SED).
+
+The columns corresponding to the chemical abundance and the physical parameters are labelled as follows:
+
+- 12+log(O/H): Oxygen abundance.
+- Teff: Effective temperature in K (for libraries with variable effective temperature).
+- f_abs: Fraction of ionizing photons absorbed by the nebula (for libraries with variable absorption fraction).
+- log(Usp): Ionization parameter (reported as log U in the output).
+
+Both types of libraries contain the following columns corresponding to the emission-line intensities relative to Hbeta (do not change the column labels):
+
+- OII_3727: Sum of the [OII] 3726 and 3729 emission-line intensities relative to Hbeta.
+- OIII_5007: Emission line ratio [OIII]5007/Hbeta.
+- SII_6717,31: Sum of the [SII] 6717 and 6731 emission-line intensities relative to Hbeta.
+- SIII_9069: Emission line ratio [SIII]9069/Hbeta.
+- HeI_4471: Emission line ratio HeI4471/Hbeta.
+- HeI_5876: Emission line ratio HeI5876/Hbeta.
+- HeI_6678: Emission line ratio HeI6678/Hbeta.
+- HeII_4686: Emission line ratio HeII4686/Hbeta.
+- ArIV_4740: Emission line ratio [ArIV]4740/Hbeta.
+- ArIII_7135: Emission line ratio [ArIII]7135/Hbeta.
+- NII_6584: Emission line ratio [NII]6584/Hbeta.
+- CIV_1549: Intensity of the CIV emission-line doublet around 1549 Angstroms relative to Hbeta.
+- CIII_1909: Intensity of the CIII] emission-line doublet around 1909 Angstroms relative to Hbeta.
+
+Comments must be indicated with '#' at the beginning of the line.
+
+HCm-Teff provides default libraries of photoionization models calculated with Cloudy v.17. For the calculation of Teff and U, three sets of ionizing SEDs are available:
+
+- WM-Basic: Models calculated using single-star atmospheres (Pauldrach et al. 2001), with effective temperatures between 30 and 60 kK.
+
+- WM-Basic + Rauch: Models using the same WM-Basic atmospheres, complemented with Rauch post-AGB stellar atmospheres between 80 and 120 kK, extending the effective temperature range to 120 kK.
+
+- Blackbody: Models calculated using blackbody SEDs with temperatures between 30 and 100 kK.
+
+Each of these three sets is available for both plane-parallel and spherical geometries.
+
+For the calculation of f_abs and U, the following sets of ionizing SEDs are available:
+
+- BPASS: Models calculated using BPASS v.2.1 (Eldridge et al. 2017), assuming a stellar population including binary evolution with an age of 4 Myr, an IMF slope of -1.35 and an upper mass limit of 300 solar masses. Two sets are available, assuming either the same metallicity for the stars and the gas (Z_* = Z_g) or a nearly metal-free stellar population (Z_* = 1e-5).
+
+- Blackbody: Models calculated using a blackbody SED with a fixed temperature of 100 kK.
+
+These libraries assume spherical geometry and include models with different fractions of absorbed ionizing photons, from density-bounded models to models with f_abs = 1. The limits in f_abs and log(Usp) are approximate, since the model sequences are truncated at somewhat different depths for different metallicities. Consequently, the actual minimum and maximum values of these parameters need not be identical at every oxygen abundance.
+
+All default libraries cover oxygen abundances between 7.1 and 8.9 in units of 12+log(O/H). The libraries must be stored under the folder "Libraries_teff". Do not delete default libraries.
+
+###############################################################
+
+3. HOW TO RUN IT
+----------------
+ 
+To run the program, just type
+
+> python HCm-Teff_v5.6.py
+
+It is possible to write in the same command the name of the input file and, in a second parameter, the number of iterations for the Monte Carlo simulation. (e.g. python HCm-Teff_v5.6.py input.dat 100). If this last parameter is not provided the default value is 25.
+
+Once the input file has been specified in the prompt or by direct question, the code will ask for the parameter to be calculated: (1) Effective Temperature and log U or (2) Photon absorption factor and log U. In the first case we can choose between different SEDs and Teff ranges including : (1) Wm-Basic (see Pauldrach et al 2002 for mor details) with T* in te range [30000, 60000] K, (2) The same WM-Basic SEDs with the addition of Rauch post-AGB SEDs to extend the Teff range to 120,000K, and (3) Blackbody with T* in the range [30000, 100000] K. For the calculation of f_abs, the program offers three options: (1) BPASS v.2.1 young massive clusters with binaries and stellar metallicity equal to the gas metallicity (Z_* = Z_g), (2) the same BPASS models with a fixed stellar metallicity of Z_* = 1e-5, and (3) a blackbody SED with a fixed temperature of 100 kK. 
+
+In case Teff is going to be calculated the program will ask for the geometry of the model: (1) plane-parallel, or (2) spherical. This will not be required in case of the calculation of the photon absorption factor, where only spherical geometry is considered.
+
+Finally, the program will ask about the use of an interpolated high-resolution grid: (0) non-interpolated or (1) interpolated. This increases the resolution in Teff and log U by a factor of 10, or in f_abs by a factor of 20, but it will decrease the speed of calculation.
+
+From version 5.5 al this process can be speed up by changing in the script the variable 'interactive' from 'True' to 'False' and editing the model parameters and constrains directly in the code.
+
+
+###############################################################
+
+4. THE INPUT FILE
+-----------------
+
+It must be written in text format with a first row of labels indicating some or all of the following columns: 
+
+ID: identification name
+12logOH and e12logOH: 12+log(O/Hand error ) (if known)
+CIV_1549 and eCIV_1549 for CIV] 1549 å and its error
+CIII_1909 and eCIII_1909 for CIII] 1909å and its error
+OII_3727 and eOII_3727: [OII] 3727  ånd error
+OIII_4959 and eOIII_4959: [OIII] 4959 å and error
+OIII_5007 and eOIII_5007: [OIII] 5007 å and error. It is possible to use only one of the two strong nebular [OIII] emission lines.
+SII_6725 and eSII_6725: [SII] 6716+6731 å and error. It is also possible to introduce the lines individually using the corresponding labels. 
+SIII_9069 and eSIII_9069: [SIII] 9069 å and error
+SIII_9532 and eSIII_9532: for [SIII] 9532 å and its error. It is possible to use only one of the two strong nebular [SIII] emission lines.
+HeI_4471 and eHeI_4471:: HeI 4471 å with  error
+HeI_6678 and eHeI_6678: HeI 6678 å with  error
+HeI_5876 and eHeI_5876: HeI 5876 å with  error
+HeII_4686 and eHeII_4686: heII 4686 å with error
+ArIII_7135 and eArIII_7135: [ArIII] 7135 å with error
+ArIV_4740 and eArIV_4740: [ArIV] 4740 å with error
+NII_6584 and eNII_6584: [NII] 6584 å with error
+
+all of them reddening corrected and in arbitrary units. If no information exists about a certain column it must typed as zero or not introduced in the input file. For positive line fluxes, the Monte Carlo standard deviation is at least 1% of the flux. The uncertainty in O/H is treated separately in dex. The selection of emission lines according to their signal-to-noise ratio is the responsibility of the user. The code does not apply an automatic signal-to-noise cut.
+
+At least two effective emission-line ratio diagnostics are required. The available HeI/HeII ratios (4471, 5876 and 6678) are combined through the root mean square of their individual CHI values and count as one diagnostic. Alternative ratios [SII]/[OIII] and [SII]/[ArIII] are used when [OII] and [SIII], respectively, are unavailable. This minimum requirement does not guarantee that the two physical parameters are independently constrained.
+
+
+###############################################################
+
+5. RESULTS
+----------
+
+If the input file is correctly introduced, the program will calculate the wanted quantities and their corresponding errors. The information will be displayed on the screen for each object, along with the ratio of completeness of the task.
+
+In addition the results will be saved in a file whose name is the name of the input file adding "_hcm-output.dat" containing also all the selected properties of the models.
+The first column is the identification of each row. A number will be used instead if this has not been supplied in the input file. The next columns show the emission lines introduced in the input file and their corresponding errors. The last six columns show:
+
+12+log(O/H) (input value, or zero if not supplied)
+error of 12+log(O/H)
+effective temperature in K (Teff)
+error of effective temperature in K (Teff)
+log(U)
+error of log(U)
+
+Although the Teff columns will be replaced by calculations for f_abs if this is required.
+
+If fewer than two effective diagnostics are available, or no model survives the selection, Teff is set to zero or f_abs to -10, and logU and the associated uncertainties are set to zero. Existing output files are preserved by adding a timestamp to the new filename. Unexpected execution errors are reported rather than silently replaced by numerical results.
+
+
+###############################################################
+
+6. HISTORY AND UPDATES
+
+Version 5.6 (12/2026)
+Combined helium diagnostics, minimum of two effective ratios, consistent weighting and uncertainties, relative flux error floor, per-object doublet reconstruction, safer interpolation and output handling.
+
+Version 5.5 (06/2024)
+A non-interactive mode has been incorporated to speed up the usability of the code. Besides, now, when the code finds an error in the input, it does not stop. Instead, it includes a '9999' in the output. This improves the calculations with large data samples.
+
+Version 5.4 (2023/04)
+The emission-line ratio CIII] 1909/CIV] 1549 is now accepted as input. Libraries for models calculated using blackbody with t* = 1e5K, equivalent to metal-free massive stars, have been incorporated for the calculation of both the effective temperature and the absorption fraction of photons.
+
+Version 5.3 (2022/07)
+Now the code also accepts as input [NII] emission lines. According to Pérez-Montero et al. (2023a) this can replace [SII], more affected by background diffuse ionized gas. 
+
+Version 5.2 (2022/04)
+Libraries for Rauch post-AGB stars have been incorporate to extend the Teff range of WM-Basic up to 120,000 K. For the calculation of the photon absorption factor libraries from models using BPASS SEDS assuming nearly metal-free stars (e.g. Z = 1e-5) have been also incorporated. Emission lines for HeI 6678 AA, [ArIV] 4740 AA, and [ArIII] 7135 AA can now be used as input.
+
+- Version 5.1 (2022/01):
+Libraries with models are stored in particular folders. Changes in the code to optimize the reading of the files. The output file no longer shows columns with emission lines that were not introduced as inputs.
+
+- Version 5.01:
+This version allows to use labels in the input file to provide identifications for each row. In addition, not all lines and errors must be now introduced in the input file. A bug related with observations with HeII = 0 has been fixed from version 5.0, which has been retired.
+
+- Version 4.1:
+Now emission-line of HeI at 4471 AA can be used. All grids have been extended down to log U = -4.0. Interpolation of the grid of models can be used too.
+
+- Version 4.0:
+Lines of HeiI at 5876 and HeII 4686 are now included to better explore high-energy sources (see Pérez-Montero et al. 2020). In addition, the code now includes BPASS v.2.1 density-bounded models and can provide estimates for the absorption fraction of ionizing photons Te code now also considers ionizing sources from black bodies at different temperatures.
+
+- Version 3.1:
+The code considers [SII][OIII] as observable too when the when either [OII]/[OIII] or [SII]/[SIII]  are not seen.
+
+- Version 3.0:
+Now the code allows to choose among models calculated using a plane-parallel or a spherical geometry. In addition the resolution of the grid in ionization parameter has been improved. Now the output file provides more information.
+
+- Version 2.0: 
+Calculates errors using a MonteCarlo iteration from the input error line fluxes. The number of iterations can be easily edited in the python file. In addition, the mean of the errors of  the  Chi-square distribution is quadratically adde to the Monte  Carlo error.  If not, when no errors are introduced for the lines the final error is too small.
+###
+
+---------------------------
+Further questions and comments are welcome to epm@iaa.es

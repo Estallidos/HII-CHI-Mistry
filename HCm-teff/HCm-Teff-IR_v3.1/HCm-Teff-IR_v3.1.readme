@@ -1,0 +1,116 @@
+HII-CHI-mistry-Teff-IR version 3.1 instructions
+Enrique Pérez-Montero & Borja Pérez-Díaz 
+Instituto de Astrofísica de Andalucía. IAA-CSIC
+2026 December
+
+###############################################################
+
+1. INTRODUCTION
+---------------
+
+HCm-Teff-IR is a python script that helps to calculate the ionization parameter (log U) and the equivalent  effective temperature (T*) using relative emission-line fluxes emitted by ionized gaseous nebulae in the infra-red spectral range. For more information see Pérez-Montero et al. (2024). From version 3, it can also be used to derive the shape of the ionizing field of radiation in AGNs (see Pérez-Montero et al. 2025).  HII-CHI-mistry-Teff-IR has been written for python v.3 and it requires the library numpy. 
+
+###############################################################
+
+2. REQUIRED FILES
+-----------------
+
+2.1. Model libraries
+
+The model libraries must be stored in the folder "Libraries_teff-IR". They contain emission-line intensities predicted by photoionization models calculated with Cloudy v.17, relative to Hbeta. The first three columns describe the oxygen abundance (12+log(O/H)), the equivalent effective temperature (T_eff, in K) or the AGN spectral index (a_ox), and the ionization parameter (log(U)). The remaining columns contain the infrared emission-line intensities for Ar, Ne, S, O and N, using the labels listed in section 4.
+
+For stellar sources, the libraries cover WM-Basic atmospheres (30–60 kK), WM-Basic and Rauch post-AGB atmospheres (30–120 kK), and blackbody SEDs (30–100 kK), each for plane-parallel and spherical geometries. Oxygen abundances range from 7.1 to 8.9.
+
+For AGN, the libraries describe double-component ionizing continua with alpha_OX ranging from -2.0 to -1.0, plane-parallel geometry, stopping criteria of 2%, 98% or 99.9% free electrons, and models with or without dust grains. Oxygen abundances range from 8.1 to 9.0.
+
+###############################################################
+
+3. HOW TO RUN IT
+----------------
+ 
+To run the program, just type
+
+> python HCm-Teff-IR_v3.1.py
+
+It is possible to write in the same command the name of the input file and, in a second parameter, the number of iterations for the Monte Carlo simulation. (e.g. python HCm-Teff-IR_v3.1.py input.dat 100). If this last parameter is not provided the default value is 25.
+
+Once the input file has been specified in the prompt or by direct question, the code will ask for the parameter to be calculated (Teff for star-forming regions and alpha_OX for AGN). In the first case, it will later ask for the different SEDs and Teff ranges including : (1) Wm-Basic (see Pauldrach et al 2002 for more details) with T* in the range [30000, 60000] K, (2) The same WM-Basic SEDs with the addition of Rauch post-AGB SEDs to extend the Teff range to 120,000K, and (3) Blackbody with T* in the range [30000, 100000] K. The program will later ask for the geometry of the models: (1) plane-parallel, or (2) spherical. 
+
+On the contrary, if AGN models have been chosen, the code will firstly ask for the stopping criterion (2%, 98% or 99.9%) and for the presence or absence of grain dust in the models.
+
+Finally, for both cases, the program will ask about the use of an interpolated high-resolution grid: (0) non-interpolated or (1) interpolated. This will enhance the local resolution of the grid in Teff or alpha_OX and log U by a factor of 10, but it will decrease the speed of calculation.
+
+From version 2.3 all this process can be speed up by changing in the script the variable 'interactive' from 'True' to 'False' and editing the model parameters and constrains directly in the code.
+
+
+###############################################################
+
+4. THE INPUT FILE
+-----------------
+
+It must be written in text format with a first row of labels indicating some or all of the following columns: 
+
+ID: identification name
+12logOH and e12logOH: 12+log(O/H) and its error (if known)
+'ArII_7m' and 'eArII_7m': [ArII] 6.98 mic and its error
+'ArV_8m' and 'eArV_8m': [ArV] 7.90 mic and its error
+'ArIII_9m' and 'eArIII_9m': [ArIII] 8.99 mic and its error
+'SIV_10m' and 'eSIV_10m': [SIV] 10.5 mic and its error
+'NeII_12m' and 'eNeII_12m': [NeII] 12.8 mic and its error
+'ArV_13m' and 'eArV_13m': [ArV] 13.1 mic  and its error
+'NeV_14m' and 'eNeV_14m': [NeV] 14.3 mic  and its error
+'NeIII_15m' and 'eNeIII_15m': [NeIII] 15.5 mic  and its error
+'SIII_18m' and 'eSIII_18m': [SIII] 18.7 mic and its error
+'NeV_24m' and 'eNeV_24m': [NeV] 24.3 mic  and its error
+'OIV_26m' and 'eOIV_26m': [OIV] 25.9 mic  and its error
+'SIII_33m' and 'eSIII_33m': [SIII] 33.7 mic and its error
+'OIII_52m' and 'eOIII_52m': [OIII] 52 mic and its error
+'NIII_57m' and 'eNIII_57m': [NIII] 57 mic and its error
+'OIII_88m' and 'eOIII_88m': [OIII] 88 mic and its error
+'NII_122m' and 'eNII_122m': [NII] 122 mic and its error
+'NII_205m' and 'eNII_205m': [NII] 205 mic and its error
+
+All emission-line fluxes must be reddening corrected. If O/H is not supplied (or is set to zero), the fit uses the full range of metallicities in the selected model library. This does not constitute a determination of O/H. If no information exists about a certain column it must be typed as zero. Alternatively, if none among the rows have this line the column can be omitted. Flux errors have a minimum relative value of 1%. The selection of emission lines according to their signal-to-noise ratio is the responsibility of the user. The code does not apply an automatic signal-to-noise cut. Monte Carlo iterations do not compensate for unreliable line measurements.
+
+At least two effective excitation diagnostics are required. For stellar sources these are ArII/ArIII, NeII/NeIII, SIII/SIV and NII/NIII. For AGN the three diagnostic groups are (ArII+ArIII)/ArV (or ArIII/ArV), (NeII+NeIII)/NeV (or NeIII/NeV), and OIII/OIV (or (SIII+SIV)/OIV). Alternative transitions within each group are combined using the root mean square of their individual CHI values and count as one diagnostic. If fewer than two groups are available, the derived parameters and their errors are set to zero.
+
+###############################################################
+
+5. RESULTS
+----------
+
+If the input file is correctly introduced, the program will calculate the wanted quantities and their corresponding errors. The information will be displayed on the screen for each object, along with the ratio of completeness of the task.
+
+In addition the results will be saved in a file whose name is the name of the input file adding "_hcm-output.dat" containing also all the selected properties of the models. If this file already exists, a timestamp is appended to avoid overwriting it.
+The first column is the identification of each row. A number will be used instead if this has not been supplied in the input file. The next columns show the emission lines introduced in the input file and their corresponding errors. The last six columns show:
+
+12+log(O/H) (input value, or zero if not supplied)
+error of 12+log(O/H)
+effective temperature in K (Teff) (or alpha_OX for AGN)
+error of effective temperature in K (Teff) (or error of alpha_OX for AGN)
+log(U)
+error of log(U)
+
+If an exception occurs for a specific input row, the output values and errors for O/H and log(U) are set to 9999, while Teff (or alpha_OX) and its error are set to -9999. In this case, the user should review the input lines or contact us for possible inconsistencies.
+
+
+###############################################################
+
+6. HISTORY AND UPDATES
+
+Version 3.1 (12/2026)
+Unified diagnostic weighting, improved interpolation and uncertainty propagation, and revised handling of alternative transitions and output files.
+
+Version 3.0 (09/2024)
+The code can be also be used to estimate the parameter alpha_OX, representative of the hardness of the incident SED in AGN. This can only be made when [NeV] and [OIV], and the corresponding ratios with the emission lines of lower ionization measured in the mid-IR are given. For more details on this see Pérez-Montero et al (2025).
+
+Version 2.3 (06/2024)
+A non-interactive mode has been incorporated to speed up the usability of the code. Besides, now, when the code finds an error in the input, it does not stop. Instead, it includes a '9999' in the output. This improves the calculations with large data samples.
+
+Version 2.2 (2023/09)
+This is the first version of the code. Based on HCm-Teff v. 5.3 for the optical and Hcm-IR v. 3.1
+
+###
+
+---------------------------
+Further questions and comments are welcome to epm@iaa.es
