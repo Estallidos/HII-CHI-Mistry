@@ -1,0 +1,217 @@
+
+HII-CHI-mistry-IR  version 3.4 instructions
+Enrique Pérez-Montero & Borja Pérez-Díaz
+Instituto de Astrofísica de Andalucía. IAA-CSIC
+2026 December
+
+###############################################################
+
+1. INTRODUCTION
+---------------
+
+HII-CHI-mistry-IR is a python program that calculates, for gaseous nebulae ionized by massive stars and active galactic nuclei, the oxygen abundance in terms of 12+log(O/H), the sulphur abundance in terms of 12+log(S/H), the nitrogen-to-oxygen ratio as log(N/O) and the ionisation parameter, as log U*, from a set of infra-red emission-line intensities consistently with the direct method. From version 3.1 it also calculates sulphur abundance. The methodology and the results are described in Fernández-Ontiveros et al (2021) for star-forming objects and in Pérez-Díaz et al (2022) for AGN. The architecture and methodology of the program are directly taken from the optical version of the program (version 4.2, see Pérez-Montero 2014).
+
+###############################################################
+
+2. FILES REQUIRED
+-----------------
+
+2.1. LIBRARIES
+
+HCm-IR uses libraries containing the relative emission-line intensities predicted by photoionization models under different physical and chemical conditions. These models have variable N/O.
+
+The columns corresponding to the chemical abundances and the ionization parameter are labelled as follows:
+
+- 12+log(O/H): Oxygen abundance.
+- log(N/O): Nitrogen-to-oxygen abundance ratio.
+- log(U): Ionization parameter.
+
+The following columns contain emission-line intensities relative to Hbeta (do not change the column labels):
+
+- HI 4.05m				|  Label_column = 'HI_4m'
+- [ArII] 6.98m				|  Label_column = 'ArII_7m'
+- HI 7.46m				|  Label_column = 'HI_7m'
+- [ArV] 7.90m				|  Label_column = 'ArV_8m'
+- [ArIII] 8.99m				|  Label_column = 'ArIII_9m'
+- [SIV] 10.5m				|  Label_column = 'SIV_10m'
+- HI 12.4m				|  Label_column = 'HI_12m'
+- [NeII] 12.8m				|  Label_column = 'NeII_12m'
+- [ArV] 13.1m				|  Label_column = 'ArV_13m'
+- [NeV] 14.3m				|  Label_column = 'NeV_14m'
+- [NeIII] 15.5m				|  Label_column = 'NeIII_15m'
+- [SIII] 18.7m				|  Label_column = 'SIII_19m'
+- [NeV] 24.2m				|  Label_column = 'NeV_24m'
+- [OIV] 25.9m				|  Label_column = 'OIV_26m'
+- [SIII] 33.7m				|  Label_column = 'SIII_33m'
+- [OIII] 52m				|  Label_column = 'OIII_52m'
+- [NIII] 57m				|  Label_column = 'NIII_57m'
+- [OIII] 88m				|  Label_column = 'OIII_88m' 
+- [NII] 122m				|  Label_column = 'NII_122m'
+- [NII] 205m				|  Label_column = 'NII_205m'
+
+and comments must be indicated with '#' at the beginning of the line.
+
+HCm-IR provides default libraries of photoionization models calculated with Cloudy v.17 using different spectral energy distributions (SEDs) to describe the ionizing source:
+
+- POPSTAR: Models calculated assuming a young massive stellar cluster with an age of 1 Myr and a Chabrier IMF.
+
+- BPASS: Models calculated using BPASS v.2.1, assuming a young stellar population with an age of 1 Myr, an IMF with a slope of -1.35, an upper mass limit of 300 solar masses and a gas density of 100 cm-3.
+
+- AGN: Models for the Narrow Line Region of Active Galactic Nuclei calculated assuming a composite power-law SED with alpha(UV) = -1.0 and alpha(OX) ranging from -0.8 to -2.0 in steps of 0.2.
+
+- Post-AGB: Models calculated using Rauch planetary nebula central star atmospheres to simulate post-AGB stars, with effective temperatures of 50, 100 and 150 kK.
+
+- ADAF: Models calculated assuming SEDs representative of advection-dominated accretion flows (Nemmen et al. 2014).
+
+For AGN, post-AGB and ADAF models, two different stopping criteria are available, corresponding to fractions of free electrons of 2% and 98%.
+
+All these libraries and any other additional library supplied by the user must be stored under the folder "Libraries_ir". Do not delete default libraries.
+
+2.2. CONSTRAINTS
+
+When there is not enough information to estimate O/H, N/O and U independently, the code constraints the grid of models by assuming certain relations between these quantities. These relations must be indicated in the form of tables with the following columns (do not change column labels):
+
+- 12+log(O/H): Nominal value of the Oxygen abundance.
+- log(U)_min: Minimum value of the ionization parameter compatible with the 12+log(O/H).
+- log(U)_max: Maximum value of the ionization parameter compatible with the 12+log(O/H).
+- log(N/O)_min: Minimum value of the Nitrogen-to-OXygen ratio compatible with the 12+log(O/H) and the range in the ionization parameter.
+- log(N/O)_max: Maximum value of the Nitrogen-to-OXygen ratio compatible with the 12+log(O/H) and the range in the ionization parameter.
+
+The code sorts the model library and generates the two constrained grids in memory, without creating or modifying library files. Grid 2 assumes the O/H-U relation and grid 3 assumes both the O/H-U and O/H-N/O relations.
+
+The code provides by default the following files:
+
+- template_OH.dat: Constraints for Star-Forming Galaxies (SFG).
+- template_OH_eelg.dat: Constraints for Extreme Emission Line Galaxies (EELG).
+- template_OH_agn.dat: Constraints for Active Galactic Nuclei (AGN).
+- template_OH_agn_low.dat: Constraints for low-excitation Active Galactic Nuclei (AGN).
+- template_OH_agn_high.dat: Constraints for high-excitation Active Galactic Nuclei (AGN).
+
+These files and any other file introduced by the user must be located under the folder "Constraints". Do not delete default files.
+
+###############################################################
+
+3. HOW TO RUN IT
+----------------
+ 
+To run the program, just type
+
+> python HCm-IR_v3.4.py
+
+It is possible to write the name of the input file and, in a second parameter, the number of iterations for the Monte Carlo simulation. (e.g. python HCm-IR_v3.4.py input.dat 100). If this parameter is not provided the default value is 25.
+
+Once the input file has been specified in the prompt or by direct question, the code will ask about what SED of models is going to be used: (1) Young POPSTAR massive cluster,  (2) BPASS v.2.1 young massive clusters, (3) double composite AGN with alpha_UV = -1.0, (4) post-AGB stars, (5) ADAF models, or (6) any other library supplied by the user.
+
+In case that the double composite power-law AGN SED (3) is selected, the code will ask for the slope alpha(ox) which can be chosen from -0.8 to -2.0. Then, another question will appear to specify the stopping criterion for the models, by setting the number of free electrons in 2% or 98%. Regarding post-AGB stars, the code would ask for the desired effective temperature of the models of 50, 100 or 150 kK. Then, both for AGN, post-AGB, or ADAF, another question will appear to specify the stopping criterion for the models, by setting the number of free electrons in 2% or 98%.
+
+In case a different library is introduced by the user (6), the code will automatically check if the file shows the correct format. In case some of the information is missing (see Sec. 2.1), the code will warn the user about the missing columns.
+
+Then, the program will ask for the use of an interpolated high-resolution grid : (0) non-interpolated or (1) interpolated. This will enhance the resolution of the grid in O/H, N/O, and log U in a factor 10, but it will decrease the speed of calculation.
+
+Finally, the program will ask for the constraint laws that will be used to limit the grids (more details in Sec. 2): (1) Constraints for Star-Forming Galaxies (default file), (2) Constraints for Extreme Emission Line Galaxies (default file), (3) Constraints for AGN without limitation in the ionization parameter (only O/H-N/O relation is assumed), (4) Constraints for high ionization AGN (O/H-N/O relation is assumed and the ionization parameter must be log(U) >= -2.5), (5) Constraints for low ionization AGN (O/H-N/O relation is assumed and the ionization parameter must be log(U) <= -2.5), or (6) any other file supplied by the user.
+
+In case that a different file is introduced by the user in the folder "Constraints" (6), the code will check the file for the correct format. In case some of the information is missing (see Sec. 2.2), the code will warn the user about the missing columns.
+
+From version 3.2 al this process can be speed up by changing in the script the variable 'interactive' from 'True' to 'False' and editing the model parameters and constrains directly in the code.
+
+After this process, the program will summarize the different grids that are going to be used and the number of models for each grid.
+
+
+###############################################################
+
+4. THE INPUT FILE
+-----------------
+
+It must be written in text format with a first row of labels indicating some or all of the following columns: 
+
+ID: Identification name for each row
+'Hbeta' and 'eHbeta': Hbeta and its error
+'HI_4m' and 'eHI_4m': Hi 4.05 mic and its error
+'ArII_7m' and 'eArII_7m': [ArII] 6.98 mic and its error
+'HI_7m' and 'eHI_7m':Hi 7.46 mic and its error
+'ArV_8m' and 'eArV_8m': [ArV] 7.90 mic and its error
+'ArIII_9m' and 'eArIII_9m': [ArIII] 8.99 mic and its error
+'SIV_10m' and 'eSIV_10m': [SIV] 10.5 mic and its error
+'HI_12m' and 'eHI_12m': HI 12.4 mic  and its error
+'NeII_12m' and 'eNeII_12m': [NeII] 12.8 mic and its error
+'ArV_13m' and 'eArV_13m': [ArV] 13.1 mic  and its error
+'NeV_14m' and 'eNeV_14m': [NeV] 14.3 mic  and its error
+'NeIII_15m' and 'eNeIII_15m': [NeIII] 15.5 mic  and its error
+'SIII_18m' and 'eSIII_18m': [SIII] 18.7 mic and its error
+'NeV_24m' and 'eNeV_24m': [NeV] 24.2 mic  and its error
+'OIV_26m' and 'eOIV_26m': [OIV] 25.9 mic  and its error
+'SIII_33m' and 'eSIII_33m': [SIII] 33.7 mic and ist error
+'OIII_52m' and 'eOIII_52m': [OIII] 52 mic and its error
+'NIII_57m' and 'eNIII_57m': [NIII] 57 mic and its error
+'OIII_88m' and 'eOIII_88m': [OIII] 88 mic and its error
+'NII_122m' and 'eNII_122m': [NII] 122 mic and its error
+'NII_205m' and 'eNII_205m': [NII] 205 mic and its error
+
+Note that the input label for [SIII] 18.7 mic is SIII_18m, whereas the corresponding model library label is SIII_19m.
+
+All fluxes must be reddening corrected and expressed in the same units. Hbeta is optional and may be particularly useful for AGN when infrared hydrogen recombination lines are unavailable. Optical and infrared fluxes must refer to compatible apertures and calibrations. Missing lines and their errors can be set to zero or omitted. The file HCm-IR_input_example.dat illustrates different combinations of lines.
+
+The selection of emission lines according to their signal-to-noise ratio is the responsibility of the user. The code does not apply an automatic signal-to-noise cut. Monte Carlo iterations do not compensate for unreliable line measurements. For each measured line, the standard deviation used in the Monte Carlo perturbations is the larger of the supplied uncertainty and 1% of the nominal flux. This minimum is independent of the flux normalization.
+
+###############################################################
+
+5. RESULTS
+----------
+
+If the input file is correctly introduced, the program will calculate the wanted quantities and their corresponding errors. The information will be displayed in the screen for each object, along with the ratio of completeness of the task. It will be also added an index saying what grid was used, where:
+
+1: the complete grid is used when an abundance diagnostic normalized to a hydrogen recombination line (including Hbeta) is available for O/H.
+2: the O/H-U constrained grid is used otherwise, unless a nitrogen-dependent diagnostic requires an assumed N/O.
+3: the O/H-U and O/H-N/O constrained grid is used when nitrogen-dependent diagnostics are available without an independent N/O estimate and without an abundance diagnostic normalized to hydrogen.
+The index refers to O/H and log U*. S/H is determined independently using grid 1 and requires at least one of the eight S34 diagnostics for every SED. These combine [S III] 18.7 or 33.7 microns and [S IV] 10.5 microns (using the available sulphur lines), normalized to H I 4.05, 7.46 or 12.4 microns, or Hbeta. Excitation ratios alone cannot yield S/H. Without S34, S/H and its uncertainty are set to zero.
+For AGN, post-AGB and ADAF models, O/H is only provided when a corresponding abundance diagnostic normalized to a hydrogen recombination line (including Hbeta) is available. Otherwise, the corresponding abundance and its uncertainty are set to zero. This restriction does not apply to N/O or log U*.
+
+The results are saved in a file whose name is the name of the input file + "_hcm-ir-output.dat". If it already exists, a timestamp is appended. The header includes the date of execution. The last nine columns are:
+
+i: grid index
+O/H, eO/H: 12+log(O/H) and its uncertainty
+S/H, eS/H: 12+log(S/H) and its uncertainty
+N/O, eN/O: log(N/O) and its uncertainty (-10 for unavailable N/O)
+logU*, elogU*: ionization parameter and its uncertainty
+
+U* denotes the model-dependent ionization parameter. Internal uncertainties are weighted standard deviations, combined in quadrature with the dispersion of the Monte Carlo solutions. The weights are inverse squares of the combined discrepancy. S/H is calculated independently of the determination of O/H using sulphur abundance diagnostics. Both fits also use available excitation ratios involving different ions of Ne, Ar, O, S and N, subject to the selected SED. Model sums include only the transitions measured in the input spectrum; equivalent diagnostics are not duplicated when an alternative transition is missing.
+
+If the code finds an error for a specific row of the input, a '9999' will inserted in the output. In this case, the user should review the input lines or contact us for possible inconsistencies.
+
+
+###############################################################
+
+
+6. History and updates
+
+Version 3.4 (12/2026)
+New grid selection based on hydrogen-normalized abundance diagnostics and independent sulphur grid selection, requiring S34 for all SEDs. Corrections to logarithmic diagnostics, weights, uncertainties, interpolation, input labels, output naming and constraint handling. Shared excitation diagnostics for O/H and S/H, and a relative Monte Carlo uncertainty floor of 1%.
+
+Version 3.3 (07/2025)
+New models for AGN covering a wider range for alpha_OX and for post-AGB from Rauch and advected-dominated flows (ADAFs, Nemmen et al. 2014) have been incorporated. These models are described in Pérez-Díaz et al. (2025).
+
+Version 3.2 (06/2024)
+A non-interactive mode has been incorporated to speed up the usability of the code. Besides, now, when the code finds an error in the input, it does not stop. Instead, it includes a '9999' in the output. This improves the calculations with large data samples.
+
+- Version 3.1:
+Now the code performs an independent estimation of sulfur abundances (12+log(S/H)) based on sulfur emission lines. Argon emission lines are now accepted as inputs for the code. More details can be found in Pérez-Díaz et al. (2023a,b).
+
+- Version 3.01:
+Now SEDs for AGNs have been incorporated, using the same models and methodology as described for the optical version of the code in Pérez-Montero et al (2019). Two different values for the parameter alpha(OX) and for the stopping criterion in the models are considered. More details can be found in Pérez-Díaz et al (2022). The code automatically sorts the grid of models to perform the interpolation. A bug related with the output file when additional columns are introduced in the input file has been fixed.
+
+- Version 2.2:
+The emission line [NII] at 205 microns has been incorporated to the models, so it can be used for the N23, N2N3 and O3N2 observables to calculate O/H and U. 
+
+- Version 2.1:
+The program now incorporates models built with BPASS model atmospheres, suitable for its use for Extreme Emission Line Galaxies as discussed in Pérez-Montero et al (2021).
+
+- Version 2.01:
+A bug related with the treatment of the error for [NII] 122m line has been fixed
+
+- Version 2.0:
+Now HCm-IR admit labels for the different columns, so an ID for each row can be included and not all of the possible emission lines and their errors must be included.
+
+######
+---------------------------
+Further questions and comments are welcome to epm@iaa.es
+
